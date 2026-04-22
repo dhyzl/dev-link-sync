@@ -1,0 +1,10 @@
+[
+  {
+    "createdAt": "2026-04-21T07:22:41.412Z",
+    "id": "group_1776756161412_s4cxekp1d",
+    "name": "零星报修02",
+    "source": "http://new.lssp.com:21000/*",
+    "syncFields": "token,userInfo,userid,menuList",
+    "target": "http://localhost:18180/*\nhttp://localhost:18181/*"
+  }
+]

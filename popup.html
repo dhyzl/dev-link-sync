@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevLink Sync Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 420px; min-height: 500px; max-height: 620px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; overflow: hidden; }
+    .container { height: 100%; display: flex; flex-direction: column; }
+    
+    /* 头部增加导入导出按钮的布局 */
+    .header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+    .header-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .header-logo-group { display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-icon { background: rgba(102, 126, 234, 0.1); color: #667eea; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+    .btn-icon:hover { background: #667eea; color: white; }
+    
+    .logo { width: 32px; height: 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; }
+    h1 { font-size: 18px; font-weight: 600; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stats { display: flex; gap: 12px; font-size: 12px; color: #666; margin-top: 8px; }
+    .stat-item { display: flex; align-items: center; gap: 4px; }
+    .stat-badge { background: #667eea; color: white; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .group-list-container { flex: 1; overflow-y: auto; padding: 16px 20px; background: rgba(255, 255, 255, 0.9); }
+    .group-list-container::-webkit-scrollbar { width: 6px; }
+    .group-list-container::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #999; }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-text { font-size: 14px; color: #999; }
+    .group-item { background: white; border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .group-item::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); opacity: 0; transition: opacity 0.3s ease; }
+    .group-item:hover { border-color: #667eea; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15); transform: translateY(-2px); }
+    .group-item:hover::before { opacity: 1; }
+    .group-item.editing { border-color: #667eea; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%); box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2); }
+    .group-item.editing::before { opacity: 1; }
+    .group-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .group-name { font-size: 15px; font-weight: 600; color: #2d3748; flex: 1; display: flex; align-items: center; gap: 8px; }
+    .group-name::before { content: '📦'; font-size: 16px; }
+    .group-badge { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; text-transform: uppercase; }
+    .group-urls { margin-bottom: 12px; }
+    .url-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .url-label { color: #718096; font-weight: 500; min-width: 40px; margin-top: 4px; }
+    .url-value { color: #4a5568; font-family: 'Consolas', 'Monaco', monospace; background: #f7fafc; padding: 4px 8px; border-radius: 4px; flex: 1; word-break: break-all; }
+    .group-fields { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .field-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 4px 10px; border-radius: 12px; font-family: 'Consolas', 'Monaco', monospace; display: flex; align-items: center; gap: 4px; }
+    .field-tag::before { content: '🔑'; font-size: 10px; }
+    .group-actions { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; }
+    .btn { padding: 8px 12px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); }
+    .btn-edit { background: #fff; color: #667eea; border: 2px solid #667eea; }
+    .btn-edit:hover { background: #667eea; color: white; }
+    .btn-delete { background: #fff; color: #f56565; border: 2px solid #f56565; }
+    .btn-delete:hover { background: #f56565; color: white; }
+    .btn-sync { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; border: none; font-weight: 700; }
+    .btn-sync:hover { background: linear-gradient(135deg, #38a169 0%, #2f855a 100%); }
+    .btn-sync.syncing { background: #cbd5e0; cursor: not-allowed; pointer-events: none; }
+    .form-container { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 20px; border-top: 1px solid rgba(0, 0, 0, 0.05); box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05); }
+    .form-title { font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .form-title::before { content: ''; width: 3px; height: 16px; background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); border-radius: 2px; }
+    .form-grid { display: grid; gap: 12px; }
+    .form-field { position: relative; }
+    .form-label { font-size: 11px; color: #718096; margin-bottom: 6px; display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-family: inherit; transition: all 0.2s ease; background: white; }
+    input:focus, textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    textarea { resize: vertical; min-height: 50px; font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; }
+    .form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3); }
+    .btn-secondary { background: white; color: #718096; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-secondary:hover { border-color: #cbd5e0; background: #f7fafc; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .loading { animation: spin 1s linear infinite; display: inline-block; }
+    .notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); z-index: 1000; display: none; align-items: center; gap: 10px; min-width: 250px; }
+    .notification.show { display: flex; animation: slideDown 0.3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    .notification.success { border-left: 4px solid #48bb78; }
+    .notification.error { border-left: 4px solid #f56565; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <div class="header-logo-group">
+          <div class="logo">D</div>
+          <h1>DevLink Sync Pro</h1>
+        </div>
+        <div class="header-actions">
+          <button id="exportBtn" class="btn-icon">📤 导出</button>
+          <button id="importBtn" class="btn-icon">📥 导入</button>
+          <input type="file" id="importFile" accept=".json" style="display: none;">
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-item"><span>分组数:</span><span class="stat-badge" id="groupCount">0</span></div>
+        <div class="stat-item"><span>智能同步群发引擎</span></div>
+      </div>
+    </div>
+
+    <div class="group-list-container" id="groupListContainer"></div>
+
+	<div class="form-container">
+		 <div class="form-title" id="formTitle">添加同步分组</div>
+		 <div class="form-grid">
+		   <div class="form-field">
+			 <label class="form-label">分组名称</label>
+			 <input type="text" id="groupName" placeholder="例如：零星报修全家桶">
+		   </div>
+
+		   <div class="form-field">
+			 <label class="form-label">源网址 (数据来源)</label>
+			 <input type="text" id="sourceUrl" placeholder="例如：http://new.lssp.com:21000/*">
+		   </div>
+
+		   <div class="form-field">
+			 <label class="form-label">目标网址 (支持换行填入多个)</label>
+			 <textarea id="targetUrl" placeholder="例如：&#10;http://localhost:18180/*&#10;http://localhost:18181/*"></textarea>
+		   </div>
+
+		   <div class="form-field">
+			 <label class="form-label">同步字段</label>
+			 <input type="text" id="syncFields" placeholder="例如：token, userInfo, userid">
+		   </div>
+		 </div>
+
+		 <div class="form-actions">
+		   <button class="btn-secondary" id="cancelBtn" style="display: none;">取消</button>
+		   <button class="btn-primary" id="saveBtn">💾 保存分组</button>
+		 </div>
+	</div>
+
+  <div class="notification" id="notification">
+    <span id="notificationIcon"></span>
+    <span id="notificationText"></span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

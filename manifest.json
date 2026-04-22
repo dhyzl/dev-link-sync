@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "DevLink Sync Pro",
+  "version": "2.0",
+  "description": "智能跨域存储同步工具 - 支持LocalStorage和SessionStorage多分组管理",
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
